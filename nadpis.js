@@ -81,11 +81,20 @@ function drawOrifice(ctx,o){
 
 /* ---------- буквы: маска и расстояние до края ---------- */
 const F=320,S=2; // размер шрифта маски и шаг сетки
+const HAND_FONT=F+'px "Pomeha Hand"';
 function measure(text,style){
   const c=document.createElement("canvas"),g=c.getContext("2d");
-  const font=(style==="italic"?"italic ":"")+(style==="bold"?"bold ":"")+F+'px Georgia, "Times New Roman", serif';
-  g.font=font;const P=Math.round(F*0.2),W=Math.ceil(g.measureText(text).width)+P*2,H=Math.round(F*1.5);
-  c.width=W;c.height=H;g.font=font;g.fillStyle="#000";g.textBaseline="alphabetic";g.fillText(text,P,Math.round(F*1.08));
+  const font=style==="hand"?HAND_FONT+', Georgia, serif':(style==="italic"?"italic ":"")+(style==="bold"?"bold ":"")+F+'px Georgia, "Times New Roman", serif';
+  g.font=font;g.textBaseline="alphabetic";
+  const metrics=g.measureText(text),P=Math.round(F*0.2);
+  let x=P,baseline=Math.round(F*1.08),W=Math.ceil(metrics.width)+P*2,H=Math.round(F*1.5);
+  if(style==="hand"){
+    x+=Math.ceil(Math.max(0,metrics.actualBoundingBoxLeft));
+    baseline=Math.max(baseline,Math.ceil(metrics.actualBoundingBoxAscent)+P);
+    W=x+Math.ceil(Math.max(metrics.width,metrics.actualBoundingBoxRight))+P;
+    H=Math.max(H,baseline+Math.ceil(metrics.actualBoundingBoxDescent)+P);
+  }
+  c.width=W;c.height=H;g.font=font;g.fillStyle="#000";g.textBaseline="alphabetic";g.fillText(text,x,baseline);
   const a=g.getImageData(0,0,W,H).data,gw=Math.ceil(W/S),gh=Math.ceil(H/S),d=new Float32Array(gw*gh);
   for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const px=Math.min(W-1,x*S+1),py=Math.min(H-1,y*S+1);d[y*gw+x]=a[(py*W+px)*4+3]>127?1e9:0}
   // расстояние до края (фаска 1 / √2), два прохода
@@ -389,6 +398,11 @@ Object.entries(PALETTES).forEach(([k,p])=>{const b=document.createElement("butto
 bindSeg(palWrap,"palette");bindSeg($("colorMode"),"colorMode");
 $("colorMode").addEventListener("click",()=>{$("reshuffle").hidden=state.colorMode!=="color"});
 $("reshuffle").addEventListener("click",()=>{state.colorSeed++;render()});bindSeg($("fontStyle"),"style");
+const handButton=$("fontStyle").querySelector('[data-v="hand"]');
+document.fonts.load(HAND_FONT,"Помеха").then(fonts=>{
+  if(!fonts.length)throw new Error("Pomeha Hand is unavailable");
+  handButton.disabled=false;
+}).catch(()=>{handButton.title="Не удалось загрузить шрифт."});
 $("caps").addEventListener("change",e=>{state.caps=e.target.checked;renderSoon()});
 $("sym").addEventListener("change",e=>{state.sym=e.target.checked;renderSoon()});
 $("transparent").addEventListener("change",e=>{state.transparent=e.target.checked;renderSoon()});

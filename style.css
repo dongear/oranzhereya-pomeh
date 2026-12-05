@@ -1,3 +1,8 @@
+@font-face{
+  font-family:"Pomeha Hand";
+  src:url("fonts/Pomeha-Hand.ttf") format("truetype");
+}
+
 :root{
   --bg:#FFFFFF; --ink:#111111; --muted:#707070; --line:#DADADA;
   color-scheme:light;
@@ -31,6 +36,8 @@ header p{margin:0;color:var(--muted);font-style:italic}
 .seg button:first-child{margin-left:0}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .seg button:disabled{opacity:.4;cursor:default}
+#fontStyle{display:grid;grid-template-columns:repeat(3,1fr)}
+#fontStyle button[data-v="hand"]{grid-column:1/-1;margin:-1px 0 0}
 
 .checks{display:flex;flex-wrap:wrap;gap:8px 20px}
 .check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
